@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpecPilot | PC Game Requirements Checker Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #101723;
+      --panel-2: #151f2e;
+      --panel-3: #1c293b;
+      --line: rgba(255,255,255,.1);
+      --text: #f6f8fc;
+      --soft: #b7c0d2;
+      --muted: #7d889b;
+      --green: #54f1a6;
+      --cyan: #39d7ff;
+      --amber: #ffc857;
+      --red: #ff647c;
+      --purple: #9b7cff;
+      --shadow: 0 24px 80px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(57,215,255,.18), transparent 24rem),
+        radial-gradient(circle at 84% 18%, rgba(155,124,255,.14), transparent 26rem),
+        linear-gradient(180deg, #090d15 0%, #080b12 52%, #0c1018 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1280px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 11, 18, .78);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      height: 76px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #061019;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      box-shadow: 0 0 34px rgba(57,215,255,.24);
+    }
+
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      list-style: none;
+      color: var(--soft);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .links a:hover { color: var(--text); }
+
+    .btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 18px;
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      color: #061019;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      box-shadow: 0 14px 34px rgba(57,215,255,.2);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(460px, 1.08fr);
+      gap: 26px;
+      padding: 44px 0 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy,
+    .checker {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16,23,35,.78);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      min-height: 610px;
+      padding: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        linear-gradient(135deg, rgba(16,23,35,.92), rgba(16,23,35,.62)),
+        linear-gradient(90deg, rgba(255,255,255,.065) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.065) 1px, transparent 1px);
+      background-size: auto, 62px 62px, 62px 62px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--cyan);
+    }
+
+    h1 {
+      max-width: 660px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(48px, 6vw, 84px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    h1 span { color: var(--green); }
+
+    .lead {
+      max-width: 590px;
+      margin-top: 24px;
+      color: var(--soft);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .stat {
+      min-height: 106px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--green);
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .checker {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 18px;
+    }
+
+    .checker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .checker-head h2,
+    .section-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .pill {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: var(--green);
+      background: rgba(84,241,166,.1);
+      border: 1px solid rgba(84,241,166,.2);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    select,
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: 0;
+      background: rgba(6,10,16,.72);
+      color: var(--text);
+      padding: 0 13px;
+      font-weight: 800;
+    }
+
+    .scan-box {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(57,215,255,.08), rgba(155,124,255,.08));
+    }
+
+    .scan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .scan-row strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .scan-row span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width .45s ease;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .result-card {
+      min-height: 142px;
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    .result-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .score {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 38px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .result-card p {
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .pass { color: var(--green); }
+    .warn { color: var(--amber); }
+    .fail { color: var(--red); }
+
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-head p {
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .game {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16,23,35,.76);
+      overflow: hidden;
+    }
+
+    .cover {
+      height: 150px;
+      background-position: center;
+      background-size: cover;
+      position: relative;
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.7));
+    }
+
+    .game-body { padding: 16px; }
+
+    .game h3 {
+      min-height: 45px;
+      font-size: 17px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mini-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .mini-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16,23,35,.76);
+      padding: 24px;
+    }
+
+    .panel h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+
+    .panel p {
+      color: var(--soft);
+      line-height: 1.6;
+    }
+
+    .parts {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .part {
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.04);
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .part b { color: var(--text); }
+
+    .status {
+      min-width: 86px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .status.good {
+      color: var(--green);
+      background: rgba(84,241,166,.1);
+    }
+
+    .status.mid {
+      color: var(--amber);
+      background: rgba(255,200,87,.1);
+    }
+
+    .status.bad {
+      color: var(--red);
+      background: rgba(255,100,124,.1);
+    }
+
+    .cta {
+      margin: 44px 0 56px;
+      padding: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(57,215,255,.95), rgba(84,241,166,.95));
+      color: #061019;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .cta h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .cta p {
+      margin-top: 8px;
+      color: rgba(6,16,25,.72);
+      font-weight: 700;
+    }
+
+    .cta .btn {
+      background: #061019;
+      color: var(--text);
+      border-color: #061019;
+      white-space: nowrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 0 44px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 1040px) {
+      .hero,
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .games {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .links { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 24px, 1280px); }
+      .nav { grid-template-columns: 1fr auto; }
+      .nav .btn { display: none; }
+      .hero-copy, .checker, .panel, .cta { padding: 22px; }
+      .hero-copy { min-height: auto; }
+      .field-grid, .hero-stats, .results, .games { grid-template-columns: 1fr; }
+      .section-head, .cta { flex-direction: column; align-items: stretch; }
+      .part { grid-template-columns: 1fr; }
+      h1 { font-size: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav shell" aria-label="Primary navigation">
+      <a class="brand" href="#">
+        <span class="mark">SP</span>
+        SpecPilot
+      </a>
+      <ul class="links">
+        <li><a href="#checker">Check My PC</a></li>
+        <li><a href="#popular">Popular Games</a></li>
+        <li><a href="#report">Report</a></li>
+        <li><a href="#how">How It Works</a></li>
+      </ul>
+      <a class="btn primary" href="#checker">Start Check</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">PC game compatibility checker</div>
+        <h1>Know if your PC can run it <span>before you install.</span></h1>
+        <p class="lead">Search a game, enter your hardware, and get a clear minimum and recommended result. The redesign makes the answer visual, fast, and much easier to understand.</p>
+        <div class="hero-stats">
+          <div class="stat"><strong>13k+</strong><span>Game requirement database concept</span></div>
+          <div class="stat"><strong>2 modes</strong><span>Minimum and recommended scoring</span></div>
+          <div class="stat"><strong>Clear</strong><span>Upgrade hints by component</span></div>
+        </div>
+      </div>
+
+      <section class="checker" id="checker" aria-label="PC requirements checker">
+        <div class="checker-head">
+          <h2>Compatibility Check</h2>
+          <span class="pill">Demo mode</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label for="game">Choose a game</label>
+            <select id="game">
+              <option value="cyberpunk">Cyberpunk 2077</option>
+              <option value="gta">Grand Theft Auto V</option>
+              <option value="valorant">VALORANT</option>
+              <option value="elden">Elden Ring</option>
+              <option value="fortnite">Fortnite</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cpu">CPU tier</label>
+            <select id="cpu">
+              <option value="2">Entry level</option>
+              <option value="4" selected>Mainstream</option>
+              <option value="6">Performance</option>
+              <option value="8">High end</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gpu">GPU tier</label>
+            <select id="gpu">
+              <option value="2">Integrated / basic</option>
+              <option value="4" selected>Budget gaming</option>
+              <option value="6">Mid-range gaming</option>
+              <option value="8">High-end gaming</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ram">RAM</label>
+            <select id="ram">
+              <option value="4">4 GB</option>
+              <option value="8" selected>8 GB</option>
+              <option value="16">16 GB</option>
+              <option value="32">32 GB</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="storage">Free storage</label>
+            <select id="storage">
+              <option value="40">40 GB</option>
+              <option value="80" selected>80 GB</option>
+              <option value="120">120 GB</option>
+              <option value="200">200 GB+</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="scan-box">
+          <div class="scan-row">
+            <div>
+              <strong id="scanTitle">Ready to analyze Cyberpunk 2077</strong>
+              <span id="scanText">Your current profile is compared against minimum and recommended requirements.</span>
+            </div>
+            <button class="btn primary" id="checkBtn" type="button">Run Check</button>
+          </div>
+          <div class="progress" aria-label="Scan progress">
+            <div class="bar" id="bar"></div>
+          </div>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <div class="result-card">
+            <strong>Minimum</strong>
+            <div class="score pass" id="minScore">Pass</div>
+            <p id="minCopy">Your PC meets the basic target for this game.</p>
+          </div>
+          <div class="result-card">
+            <strong>Recommended</strong>
+            <div class="score warn" id="recScore">Close</div>
+            <p id="recCopy">A GPU or RAM upgrade may improve the experience.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="section" id="popular">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Popular checks</div>
+          <h2 class="section-title">Games people test first</h2>
+        </div>
+        <p>The original page has popular games and pass percentages. This version turns that useful data into scan-friendly cards.</p>
+      </div>
+
+      <div class="games">
+        <article class="game">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-body">
+            <h3>Cyberpunk 2077</h3>
+            <div class="meter"><div class="mini-track"><span style="width:47%"></span></div><span>47% pass</span></div>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1605901309584-818e25960a8f?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-body">
+            <h3>Grand Theft Auto V</h3>
+            <div class="meter"><div class="mini-track"><span style="width:53%"></span></div><span>53% pass</span></div>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-body">
+            <h3>VALORANT</h3>
+            <div class="meter"><div class="mini-track"><span style="width:90%"></span></div><span>90% pass</span></div>
+          </div>
+        </article>
+        <article class="game">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-body">
+            <h3>Elden Ring</h3>
+            <div class="meter"><div class="mini-track"><span style="width:42%"></span></div><span>42% pass</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section comparison" id="report">
+      <div class="panel">
+        <div class="eyebrow">Result clarity</div>
+        <h2>Show the answer first, then explain why.</h2>
+        <p>A user should instantly know whether they pass, then see which component is holding them back. That makes the tool feel helpful instead of technical and intimidating.</p>
+      </div>
+      <div class="panel">
+        <h2 id="reportGame">Cyberpunk 2077 report</h2>
+        <p id="reportSummary">Your PC passes minimum requirements but misses the recommended target.</p>
+        <div class="parts">
+          <div class="part"><b>CPU</b><span id="cpuDetail">Mainstream tier compared with recommended target.</span><span class="status good" id="cpuStatus">Pass</span></div>
+          <div class="part"><b>GPU</b><span id="gpuDetail">Budget gaming tier may limit quality settings.</span><span class="status mid" id="gpuStatus">Close</span></div>
+          <div class="part"><b>Memory</b><span id="ramDetail">8 GB is enough for minimum but light for recommended.</span><span class="status mid" id="ramStatus">Close</span></div>
+          <div class="part"><b>Storage</b><span id="storageDetail">80 GB available.</span><span class="status good" id="storageStatus">Pass</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="how">
+      <div>
+        <h2>Better UX turns specs into confidence.</h2>
+        <p>Use plain-language results, visual scoring, component-level advice, and popular-game shortcuts.</p>
+      </div>
+      <a class="btn" href="#checker">Try Another Game</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">SpecPilot concept redesign. Demo requirements and sample data only.</div>
+  </footer>
+
+  <script>
+    const games = {
+      cyberpunk: {
+        name: "Cyberpunk 2077",
+        min: { cpu: 4, gpu: 4, ram: 8, storage: 70 },
+        rec: { cpu: 6, gpu: 6, ram: 16, storage: 70 }
+      },
+      gta: {
+        name: "Grand Theft Auto V",
+        min: { cpu: 2, gpu: 2, ram: 4, storage: 72 },
+        rec: { cpu: 4, gpu: 4, ram: 8, storage: 72 }
+      },
+      valorant: {
+        name: "VALORANT",
+        min: { cpu: 2, gpu: 2, ram: 4, storage: 30 },
+        rec: { cpu: 4, gpu: 3, ram: 8, storage: 30 }
+      },
+      elden: {
+        name: "Elden Ring",
+        min: { cpu: 4, gpu: 4, ram: 12, storage: 60 },
+        rec: { cpu: 6, gpu: 6, ram: 16, storage: 60 }
+      },
+      fortnite: {
+        name: "Fortnite",
+        min: { cpu: 2, gpu: 2, ram: 4, storage: 40 },
+        rec: { cpu: 4, gpu: 5, ram: 16, storage: 40 }
+      }
+    };
+
+    const fields = ["game", "cpu", "gpu", "ram", "storage"].reduce((all, id) => {
+      all[id] = document.getElementById(id);
+      return all;
+    }, {});
+
+    const labels = {
+      cpu: "CPU",
+      gpu: "GPU",
+      ram: "Memory",
+      storage: "Storage"
+    };
+
+    function userSpecs() {
+      return {
+        cpu: Number(fields.cpu.value),
+        gpu: Number(fields.gpu.value),
+        ram: Number(fields.ram.value),
+        storage: Number(fields.storage.value)
+      };
+    }
+
+    function grade(specs, target) {
+      const checks = Object.keys(target).map(key => specs[key] >= target[key]);
+      return checks.filter(Boolean).length / checks.length;
+    }
+
+    function verdict(score) {
+      if (score === 1) return { text: "Pass", className: "pass" };
+      if (score >= .75) return { text: "Close", className: "warn" };
+      return { text: "Fail", className: "fail" };
+    }
+
+    function statusFor(value, min, rec) {
+      if (value >= rec) return { text: "Pass", className: "good" };
+      if (value >= min) return { text: "Close", className: "mid" };
+      return { text: "Fail", className: "bad" };
+    }
+
+    function setStatus(id, status) {
+      const el = document.getElementById(id);
+      el.textContent = status.text;
+      el.className = "status " + status.className;
+    }
+
+    function runCheck() {
+      const game = games[fields.game.value];
+      const specs = userSpecs();
+      const minScoreValue = grade(specs, game.min);
+      const recScoreValue = grade(specs, game.rec);
+      const min = verdict(minScoreValue);
+      const rec = verdict(recScoreValue);
+
+      document.getElementById("scanTitle").textContent = "Analyzed " + game.name;
+      document.getElementById("scanText").textContent = "Compared CPU, GPU, memory and storage against minimum and recommended requirements.";
+      document.getElementById("bar").style.width = Math.round(recScoreValue * 100) + "%";
+
+      const minScore = document.getElementById("minScore");
+      minScore.textContent = min.text;
+      minScore.className = "score " + min.className;
+      document.getElementById("minCopy").textContent = min.text === "Pass"
+        ? "Your PC meets the minimum target for this game."
+        : "Your PC misses at least one minimum requirement.";
+
+      const recScore = document.getElementById("recScore");
+      recScore.textContent = rec.text;
+      recScore.className = "score " + rec.className;
+      document.getElementById("recCopy").textContent = rec.text === "Pass"
+        ? "Your PC reaches the smoother recommended target."
+        : "A targeted upgrade could improve settings, stability or frame rate.";
+
+      document.getElementById("reportGame").textContent = game.name + " report";
+      document.getElementById("reportSummary").textContent = rec.text === "Pass"
+        ? "Your PC is ready for recommended settings."
+        : min.text === "Pass"
+          ? "Your PC passes minimum requirements but misses the recommended target."
+          : "Your PC needs an upgrade before this game is likely to run well.";
+
+      ["cpu", "gpu", "ram", "storage"].forEach(key => {
+        const status = statusFor(specs[key], game.min[key], game.rec[key]);
+        setStatus(key + "Status", status);
+        document.getElementById(key + "Detail").textContent =
+          labels[key] + " value " + specs[key] + " compared with minimum " + game.min[key] + " and recommended " + game.rec[key] + ".";
+      });
+    }
+
+    document.getElementById("checkBtn").addEventListener("click", runCheck);
+    Object.values(fields).forEach(field => field.addEventListener("change", runCheck));
+    runCheck();
+  </script>
+</body>
+</html>

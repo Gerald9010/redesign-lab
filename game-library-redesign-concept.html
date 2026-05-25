@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameVault | Modern Game Library Concept</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #111722;
+      --panel-2: #151d2b;
+      --panel-3: #1d2738;
+      --line: rgba(255,255,255,.1);
+      --text: #f5f7fb;
+      --soft: #b6c0d3;
+      --muted: #7f8aa0;
+      --cyan: #36e4ff;
+      --lime: #bef264;
+      --pink: #ff4fa3;
+      --violet: #8b5cf6;
+      --yellow: #ffcb47;
+      --shadow: 0 22px 80px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(54,228,255,.18), transparent 24rem),
+        radial-gradient(circle at 82% 6%, rgba(255,79,163,.16), transparent 24rem),
+        linear-gradient(180deg, #0a0d14 0%, #090b10 45%, #0d1119 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .shell {
+      width: min(1320px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 11, 16, .78);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      height: 76px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 23px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      box-shadow: 0 0 32px rgba(54,228,255,.28);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      color: var(--soft);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-btn,
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      min-height: 44px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-btn { width: 44px; font-size: 18px; }
+
+    .btn {
+      padding: 0 18px;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .btn.primary {
+      border-color: transparent;
+      color: #061018;
+      background: linear-gradient(135deg, var(--cyan), var(--lime));
+      box-shadow: 0 12px 34px rgba(54,228,255,.22);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(420px, .98fr);
+      gap: 34px;
+      min-height: 640px;
+      padding: 46px 0 34px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      padding: 54px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(17,23,34,.92), rgba(17,23,34,.58)),
+        linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size: auto, 58px 58px, 58px 58px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--cyan);
+    }
+
+    h1 {
+      max-width: 720px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(50px, 6vw, 86px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    h1 span {
+      color: var(--lime);
+    }
+
+    .lead {
+      max-width: 620px;
+      margin-top: 24px;
+      color: var(--soft);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .search-card {
+      margin-top: 34px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      background: rgba(4,8,14,.78);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .search-card label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      padding-left: 10px;
+    }
+
+    .search-card input {
+      width: 100%;
+      height: 46px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--soft);
+      background: rgba(255,255,255,.04);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hero-feature {
+      position: relative;
+      min-height: 590px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background:
+        linear-gradient(180deg, rgba(5,7,12,.05), rgba(5,7,12,.94)),
+        url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80") center / cover;
+    }
+
+    .feature-content {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 34px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(9,11,16,.78);
+      border: 1px solid var(--line);
+      color: var(--soft);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .feature-content h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .feature-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--soft);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .section-head p {
+      max-width: 520px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      min-height: 354px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      overflow: hidden;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(54,228,255,.45);
+      background: var(--panel-2);
+    }
+
+    .cover {
+      height: 196px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.58));
+    }
+
+    .game-info {
+      padding: 18px;
+    }
+
+    .game-info h3 {
+      min-height: 48px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .tag {
+      color: var(--soft);
+      background: rgba(255,255,255,.06);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mini-btn {
+      color: #061018;
+      background: var(--lime);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .browse-panel {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .category-list,
+    .trust-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17,23,34,.72);
+      padding: 26px;
+    }
+
+    .category-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .category {
+      min-height: 72px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,.04);
+      font-weight: 900;
+    }
+
+    .category span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .trust-panel h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 36px;
+      line-height: 1;
+      margin-bottom: 18px;
+    }
+
+    .trust-panel p {
+      color: var(--soft);
+      line-height: 1.65;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .trust-item {
+      padding: 16px;
+      min-height: 104px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .trust-item strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .trust-item span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .cta {
+      margin: 42px 0 54px;
+      padding: 34px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(54,228,255,.96), rgba(190,242,100,.96)),
+        linear-gradient(90deg, rgba(0,0,0,.14) 1px, transparent 1px);
+      color: #061018;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .cta h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .cta p {
+      margin-top: 8px;
+      color: rgba(6,16,24,.72);
+      font-weight: 700;
+    }
+
+    .cta .btn {
+      background: #061018;
+      color: var(--text);
+      border-color: #061018;
+      white-space: nowrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 0 44px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 1040px) {
+      .hero,
+      .browse-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-feature { min-height: 420px; }
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 660px) {
+      .shell { width: min(100% - 24px, 1320px); }
+      .nav { grid-template-columns: 1fr auto; gap: 12px; }
+      .brand { font-size: 20px; }
+      .nav-actions .btn { display: none; }
+      .hero-copy { padding: 30px 22px; }
+      .search-card { grid-template-columns: 1fr; }
+      .game-grid,
+      .category-list,
+      .trust-grid {
+        grid-template-columns: 1fr;
+      }
+      .section-head,
+      .cta,
+      .footer-inner {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      h1 { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav shell" aria-label="Primary navigation">
+      <a class="brand" href="#">
+        <span class="brand-mark">GV</span>
+        GameVault
+      </a>
+      <ul class="nav-links">
+        <li><a href="#trending">Trending</a></li>
+        <li><a href="#new">New</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#collections">Collections</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" aria-label="Open saved games">★</button>
+        <a class="btn primary" href="#trending">Browse Games</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="kicker">Curated PC game discovery</div>
+        <h1>Find your next game <span>faster.</span></h1>
+        <p class="lead">A modern homepage for a game library should feel visual, searchable and exciting. This concept turns a plain directory into a polished discovery experience with strong cards, filters and clear actions.</p>
+
+        <form class="search-card">
+          <label>
+            <span>⌕</span>
+            <input type="search" placeholder="Search by title, genre, mood, or collection" aria-label="Search games">
+          </label>
+          <button class="btn primary" type="submit">Search</button>
+        </form>
+
+        <div class="chips" aria-label="Popular filters">
+          <a class="chip" href="#categories">Action</a>
+          <a class="chip" href="#categories">Horror</a>
+          <a class="chip" href="#categories">Racing</a>
+          <a class="chip" href="#categories">Indie</a>
+          <a class="chip" href="#categories">Small Games</a>
+          <a class="chip" href="#categories">Co-op</a>
+        </div>
+      </div>
+
+      <article class="hero-feature">
+        <div class="feature-content">
+          <div class="badge-row">
+            <span class="badge">Featured Collection</span>
+            <span class="badge">Updated Today</span>
+          </div>
+          <h2>Weekend Multiplayer Picks</h2>
+          <div class="feature-meta">
+            <span>24 games</span>
+            <span>Co-op</span>
+            <span>Controller friendly</span>
+          </div>
+          <a class="btn primary" href="#collections">Explore Collection</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="trending">
+      <div class="section-head">
+        <div>
+          <div class="kicker">What people are browsing</div>
+          <h2 class="section-title">Trending now</h2>
+        </div>
+        <p>Large covers, compact tags and one clear action make the browsing experience feel more engaging than a long list of plain links.</p>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1614294149010-950b698f72c0?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Neon Circuit Racers</h3>
+            <div class="tags"><span class="tag">Racing</span><span class="tag">Arcade</span></div>
+            <div class="card-footer"><span>Updated May 24</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Signal Lost: Deep Station</h3>
+            <div class="tags"><span class="tag">Horror</span><span class="tag">Sci-fi</span></div>
+            <div class="card-footer"><span>Popular</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Skyforge Tactics</h3>
+            <div class="tags"><span class="tag">Strategy</span><span class="tag">Turn-based</span></div>
+            <div class="card-footer"><span>Top rated</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1551103782-8ab07afd45c1?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Pixel Quest Reborn</h3>
+            <div class="tags"><span class="tag">Indie</span><span class="tag">Adventure</span></div>
+            <div class="card-footer"><span>New pick</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="new">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Fresh additions</div>
+          <h2 class="section-title">Recently added</h2>
+        </div>
+        <a class="btn" href="#">View All</a>
+      </div>
+
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Metro Arena Zero</h3>
+            <div class="tags"><span class="tag">FPS</span><span class="tag">Arena</span></div>
+            <div class="card-footer"><span>May 24</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1593508512255-86ab42a8e620?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>VR Drift Lab</h3>
+            <div class="tags"><span class="tag">VR</span><span class="tag">Simulation</span></div>
+            <div class="card-footer"><span>May 23</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1580234811497-9df7fd2f357e?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Forest of Glass</h3>
+            <div class="tags"><span class="tag">RPG</span><span class="tag">Fantasy</span></div>
+            <div class="card-footer"><span>May 23</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+        <article class="game-card">
+          <div class="cover" style="background-image:url('https://images.unsplash.com/photo-1546443046-ed1ce6ffd1ab?auto=format&fit=crop&w=900&q=80')"></div>
+          <div class="game-info">
+            <h3>Kitchen Chaos Co-op</h3>
+            <div class="tags"><span class="tag">Co-op</span><span class="tag">Casual</span></div>
+            <div class="card-footer"><span>May 22</span><a class="mini-btn" href="#">Details</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="categories">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Better browsing</div>
+          <h2 class="section-title">Categories and trust</h2>
+        </div>
+        <p>The original style has useful navigation, but it needs clearer visual grouping. A category grid makes the site feel easier to explore.</p>
+      </div>
+
+      <div class="browse-panel">
+        <div class="category-list">
+          <a class="category" href="#">Action <span>1,240</span></a>
+          <a class="category" href="#">Adventure <span>980</span></a>
+          <a class="category" href="#">Horror <span>312</span></a>
+          <a class="category" href="#">Racing <span>228</span></a>
+          <a class="category" href="#">Strategy <span>446</span></a>
+          <a class="category" href="#">Simulation <span>621</span></a>
+          <a class="category" href="#">Indie <span>2,100</span></a>
+          <a class="category" href="#">Small Games <span>740</span></a>
+        </div>
+
+        <div class="trust-panel">
+          <h2>Make the user feel in control.</h2>
+          <p>For a game library, engagement comes from fast search, attractive covers, useful filters, visible update dates and confident calls to action. The interface should reduce clutter while keeping the huge-library feeling.</p>
+          <div class="trust-grid">
+            <div class="trust-item"><strong>22k+</strong><span>Large library signal without overwhelming the screen.</span></div>
+            <div class="trust-item"><strong>Daily</strong><span>Fresh update rhythm made visible near content.</span></div>
+            <div class="trust-item"><strong>Fast</strong><span>Sticky search and filters for repeat visitors.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="collections">
+      <div>
+        <h2>Collections turn browsing into discovery.</h2>
+        <p>Use themed rows like “Weekend Co-op,” “Under 2GB,” “Controller Friendly,” and “Short Sessions.”</p>
+      </div>
+      <a class="btn" href="#trending">Explore Trending</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner shell">
+      <span>GameVault concept redesign. Demo content only.</span>
+      <span>UI direction: visual cards, stronger search, cleaner categories.</span>
+    </div>
+  </footer>
+</body>
+</html>
